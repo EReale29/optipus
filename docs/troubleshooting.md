@@ -15,7 +15,7 @@
 
 ## Linking the C library fails
 
-- *Undefined symbols such as `__imp_WSAStartup` or `pthread_*`*: link the system libraries listed
+- *Undefined symbols such as `__imp_WSAStartup`, `__imp_WaitOnAddress` or `pthread_*`*: link the system libraries listed
   in [installation](installation.md#c-and-c).
 - *Library not found at run time (C#)*: put `optipus_ffi.dll` / `.so` / `.dylib` next to the
   executable, or set `PATH` / `LD_LIBRARY_PATH` / `DYLD_LIBRARY_PATH`.

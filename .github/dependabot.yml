@@ -9,6 +9,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # Pinned on purpose: the MSRV job must keep testing Rust 1.80.
+      - dependency-name: dtolnay/rust-toolchain
   - package-ecosystem: cargo
     directory: /
     schedule:

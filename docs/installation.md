@@ -32,7 +32,7 @@ This produces, in `target/release/`:
 
 Add `crates/optipus-ffi/include` to your include path and link the library. When linking the
 static library, also link the system libraries Rust's standard library needs:
-`ws2_32 userenv ntdll bcrypt advapi32` on Windows, `pthread dl m` on Linux. See
+`ws2_32 userenv ntdll bcrypt advapi32 synchronization` on Windows, `pthread dl m` on Linux. See
 [`examples/cpp`](../examples/cpp).
 
 ## C# (.NET)

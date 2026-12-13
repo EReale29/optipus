@@ -25,5 +25,6 @@ There is no renderer yet. Never describe planned features as existing.
 - Every public item gets a doc comment. Prefer tests that cross-check against brute force or a
   reference model.
 - Performance claims must come from a command anyone can run; state the machine used.
-- Commits and PR titles: Conventional Commits. Update `CHANGELOG.md` under *Unreleased*.
+- Commits and PR titles: Conventional Commits; PR titles become changelog entries (release-please).
+Do not edit `CHANGELOG.md` or versions by hand.
 - Documentation is in English; `README.fr.md` mirrors the README in French — keep both in sync.

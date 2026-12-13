@@ -11,5 +11,5 @@ c++ -std=c++17 examples/cpp/main.cpp -Icrates/optipus-ffi/include \
 ```
 
 On Windows with MSVC, link `target\release\optipus_ffi.lib` and add
-`ws2_32.lib userenv.lib ntdll.lib bcrypt.lib advapi32.lib` (the usual Rust standard-library
+`ws2_32.lib userenv.lib ntdll.lib bcrypt.lib advapi32.lib synchronization.lib` (the usual Rust standard-library
 dependencies). Expected output: `objects: 10000, visible: 2601, tested one by one: …`.

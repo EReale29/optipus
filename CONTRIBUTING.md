@@ -47,7 +47,7 @@ Then check that:
   zero dependencies on purpose; it is a feature, not an accident.
 - No new `unsafe` in `optipus-cull`, `optipus-batch` or `optipus-cache` (they use
   `#![forbid(unsafe_code)]`). In `optipus-ffi`, every `unsafe` block has a `// SAFETY:` comment.
-- `CHANGELOG.md` has an entry under *Unreleased* for user-visible changes.
+- The pull request title describes the change for users: it becomes the changelog entry.
 
 ## Commit messages and pull request titles
 
