@@ -1,0 +1,22 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# .NET example build output
+examples/csharp/bin/
+examples/csharp/obj/
+
+# C++ example binaries
+cpp-example
+cpp-example.exe
+*.obj
+
+# Local tools, caches and notes (never published)
+/.local/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/EReale29/optipus/discussions
+    about: Ask questions, share measurements and discuss ideas.
+  - name: Report a vulnerability
+    url: https://github.com/EReale29/optipus/security/advisories/new
+    about: Please report security issues privately.

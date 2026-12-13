@@ -1,0 +1,15 @@
+[package]
+name = "optipus-cull"
+description = "Visibility culling for Optipus: frustum, distance and a loose grid that accepts or rejects whole cells at once."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lints]
+workspace = true

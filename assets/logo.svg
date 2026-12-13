@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Optipus</title>
+  <desc id="desc">A round octopus whose eight arms end in small squares, like grid cells.</desc>
+  <rect width="256" height="256" rx="56" fill="#141a2e"/>
+  <g fill="none" stroke="#ff7a59" stroke-width="13" stroke-linecap="round">
+    <path d="M86 150c-18 22-40 30-58 26"/>
+    <path d="M96 164c-8 28-24 46-44 52"/>
+    <path d="M114 170c-2 26 2 44 -4 60"/>
+    <path d="M128 172c0 24 6 40 18 56"/>
+    <path d="M142 170c10 24 26 38 48 44"/>
+    <path d="M160 162c20 18 40 24 62 18"/>
+    <path d="M168 146c24 4 42 -2 58 -16"/>
+    <path d="M88 140c-24 -2 -42 -12 -56 -28"/>
+  </g>
+  <g fill="#ffd166">
+    <rect x="20" y="168" width="14" height="14" rx="3"/>
+    <rect x="44" y="208" width="14" height="14" rx="3"/>
+    <rect x="102" y="222" width="14" height="14" rx="3"/>
+    <rect x="140" y="220" width="14" height="14" rx="3"/>
+    <rect x="184" y="206" width="14" height="14" rx="3"/>
+    <rect x="216" y="172" width="14" height="14" rx="3"/>
+    <rect x="220" y="122" width="14" height="14" rx="3"/>
+    <rect x="24" y="104" width="14" height="14" rx="3"/>
+  </g>
+  <ellipse cx="128" cy="112" rx="62" ry="66" fill="#ff7a59"/>
+  <circle cx="104" cy="112" r="16" fill="#fff"/>
+  <circle cx="152" cy="112" r="16" fill="#fff"/>
+  <circle cx="108" cy="114" r="8" fill="#141a2e"/>
+  <circle cx="156" cy="114" r="8" fill="#141a2e"/>
+  <path d="M112 146c10 8 22 8 32 0" fill="none" stroke="#141a2e" stroke-width="6" stroke-linecap="round"/>
+</svg>

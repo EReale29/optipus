@@ -1,0 +1,20 @@
+[package]
+name = "optipus"
+description = "A game engine built to run demanding 3D games on modest PCs. Early stage: visibility, batching and caching core."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+optipus-cull.workspace = true
+optipus-batch.workspace = true
+optipus-cache.workspace = true
+
+[lints]
+workspace = true

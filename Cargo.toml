@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/EReale29/optipus"
+authors = ["Optipus contributors"]
+keywords = ["gamedev", "engine", "culling", "batching", "performance"]
+categories = ["game-engines", "rendering", "game-development"]
+
+[workspace.dependencies]
+optipus-cull = { path = "crates/optipus-cull", version = "0.1.0" }
+optipus-batch = { path = "crates/optipus-batch", version = "0.1.0" }
+optipus-cache = { path = "crates/optipus-cache", version = "0.1.0" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+panic = "abort"
+debug = 1

@@ -1,0 +1,8 @@
+# Links to pages that only exist once the repository is public and configured are excluded
+# from offline checks; they are verified after setup.
+exclude = [
+  "^https://github.com/EReale29/optipus/(security|discussions|milestones|labels|issues/new)",
+  "^https://crates.io",
+]
+max_retries = 3
+accept = [200, 429]
