@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 rust-version = "1.80"
 license = "MIT OR Apache-2.0"
@@ -13,9 +13,9 @@ keywords = ["gamedev", "engine", "culling", "batching", "performance"]
 categories = ["game-engines", "rendering", "game-development"]
 
 [workspace.dependencies]
-optipus-cull = { path = "crates/optipus-cull", version = "0.1.0" }
-optipus-batch = { path = "crates/optipus-batch", version = "0.1.0" }
-optipus-cache = { path = "crates/optipus-cache", version = "0.1.0" }
+optipus-cull = { path = "crates/optipus-cull", version = "1.0.0" }
+optipus-batch = { path = "crates/optipus-batch", version = "1.0.0" }
+optipus-cache = { path = "crates/optipus-cache", version = "1.0.0" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
