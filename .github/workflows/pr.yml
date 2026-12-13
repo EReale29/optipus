@@ -1,7 +1,7 @@
 name: Pull request
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -12,7 +12,7 @@ jobs:
     name: Conventional title
     runs-on: ubuntu-latest
     steps:
-      # Reads the PR title only; never checks out or runs code from the PR.
+      # Reads the PR title through the API; no code from the PR is checked out or run.
       - uses: amannn/action-semantic-pull-request@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -37,7 +37,7 @@ cargo run --release -p optipus --example city
 - `main` is protected; work happens on branches named `feat/…`, `fix/…`, `docs/…`, merged by
   squash after review and green CI.
 - Pull request titles follow Conventional Commits and are checked by CI.
-- Releases are prepared by release-please: it opens a release PR that bumps versions and
+- Releases are prepared by release-please: it opens a release PR that bumps versions (`Cargo.toml`, `version.txt`) and
   updates `CHANGELOG.md` from the commit history; merging it tags `vX.Y.Z` and creates the
   GitHub release, whose assets (prebuilt C libraries for Windows, Linux and macOS) are built
   by the release workflow.

@@ -14,7 +14,7 @@ and the machine (CPU, GPU, RAM, OS). -->
 - [ ] New public items are documented.
 - [ ] No new dependency, or it was agreed in the linked issue.
 - [ ] No new `unsafe` outside `optipus-ffi`; any `unsafe` there has a `// SAFETY:` comment.
-- [ ] `CHANGELOG.md` updated under *Unreleased* if users will notice the change.
+- [ ] The title reads well as a changelog entry (it becomes one at release time).
 
 By submitting this pull request, I agree that my contribution is dual licensed under MIT OR
 Apache-2.0, as described in CONTRIBUTING.md.

@@ -94,7 +94,7 @@ jobs:
         shell: cmd
         run: |
           cl /nologo /std:c++17 /W4 /WX /EHsc examples\cpp\main.cpp /Icrates\optipus-ffi\include ^
-            target\release\optipus_ffi.lib ws2_32.lib userenv.lib ntdll.lib bcrypt.lib advapi32.lib /Fe:cpp-example.exe
+            target\release\optipus_ffi.lib ws2_32.lib userenv.lib ntdll.lib bcrypt.lib advapi32.lib synchronization.lib /Fe:cpp-example.exe
           cpp-example.exe
       - name: C#
         shell: bash
