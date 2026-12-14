@@ -44,9 +44,11 @@ Complexity: `build` O(n log n) in the number of items.
 | `CacheStats` | struct | `hits`, `misses`, `evictions` |
 | `InsertError` | enum | `TooLarge`, `PinnedFull` |
 
-Complexity: `get`, `insert` (excluding evictions), `remove`, `pin`, `unpin` are O(1) on
-average. `insert` also sums pinned sizes, O(entries); acceptable for resource caches with
-hundreds to thousands of entries, and listed as an optimisation issue.
+Complexity: `get`, `remove`, `pin` and `unpin` are O(1) on average. `insert` is O(1) on
+average when no eviction is needed: pinned bytes are tracked incrementally instead of
+scanning entries. Eviction additionally walks LRU candidates until enough unpinned memory
+has been freed. Nested pins count an entry's bytes once; replacement and removal update
+the same counter.
 
 ## C ABI (`optipus.h`)
 
