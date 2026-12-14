@@ -126,6 +126,29 @@ impl Frustum {
         }
     }
 
+    /// Classifies a bounding sphere against the six normalized frustum planes.
+    /// `center` must be finite and `radius` must be finite and nonnegative.
+    /// A sphere touching a plane from outside is [`Containment::Intersecting`]; one
+    /// touching only from inside is [`Containment::Inside`]. Like [`Self::classify`],
+    /// this is conservative near frustum corners: it may keep an invisible sphere.
+    pub fn classify_sphere(&self, center: Vec3, radius: f32) -> Containment {
+        let mut inside = true;
+        for plane in &self.planes {
+            let distance = plane.distance(center);
+            if distance < -radius {
+                return Containment::Outside;
+            }
+            if distance < radius {
+                inside = false;
+            }
+        }
+        if inside {
+            Containment::Inside
+        } else {
+            Containment::Intersecting
+        }
+    }
+
     /// True unless the box is entirely outside.
     #[inline]
     pub fn intersects(&self, b: &Aabb) -> bool {
@@ -174,6 +197,59 @@ mod tests {
         assert_eq!(fr.classify(&cube(Vec3::new(500.0, 0.0, -10.0), 1.0)), Containment::Outside, "far right");
         assert_eq!(fr.classify(&cube(Vec3::new(0.0, 0.0, -100.0), 1.0)), Containment::Intersecting, "on far");
         assert_eq!(fr.classify(&cube(Vec3::new(0.0, 0.0, 0.0), 1.0)), Containment::Intersecting, "on near");
+    }
+
+    #[test]
+    fn classifies_spheres_around_a_camera() {
+        let fr = Frustum::from_view_projection(&camera(1.2, 16.0 / 9.0, 0.1, 100.0), DepthRange::ZeroToOne);
+        assert_eq!(fr.classify_sphere(Vec3::new(0.0, 0.0, -10.0), 1.0), Containment::Inside);
+        assert_eq!(fr.classify_sphere(Vec3::new(0.0, 0.0, 10.0), 1.0), Containment::Outside);
+        assert_eq!(fr.classify_sphere(Vec3::new(0.0, 0.0, -150.0), 1.0), Containment::Outside);
+        assert_eq!(fr.classify_sphere(Vec3::new(500.0, 0.0, -10.0), 1.0), Containment::Outside);
+        assert_eq!(fr.classify_sphere(Vec3::new(0.0, 0.0, -100.0), 1.0), Containment::Intersecting);
+        assert_eq!(fr.classify_sphere(Vec3::new(0.0, 0.0, -0.1), 0.05), Containment::Intersecting);
+    }
+
+    #[test]
+    fn sphere_boundaries_on_every_plane() {
+        let normals = [
+            Vec3::new(1.0, 0.0, 0.0),
+            Vec3::new(-1.0, 0.0, 0.0),
+            Vec3::new(0.0, 1.0, 0.0),
+            Vec3::new(0.0, -1.0, 0.0),
+            Vec3::new(0.0, 0.0, 1.0),
+            Vec3::new(0.0, 0.0, -1.0),
+        ];
+        let fr = Frustum { planes: normals.map(|normal| Plane { normal, d: 1.0 }) };
+        assert_eq!(fr.classify_sphere(Vec3::ZERO, 0.0), Containment::Inside);
+        assert_eq!(fr.classify_sphere(Vec3::ZERO, 1.0), Containment::Inside);
+        for normal in normals {
+            assert_eq!(fr.classify_sphere(normal.scale(2.0), 0.25), Containment::Outside);
+            assert_eq!(fr.classify_sphere(normal.scale(0.8), 0.3), Containment::Intersecting);
+            assert_eq!(fr.classify_sphere(normal.scale(0.5), 0.5), Containment::Inside, "internal tangent");
+            assert_eq!(
+                fr.classify_sphere(normal.scale(1.5), 0.5),
+                Containment::Intersecting,
+                "external tangent"
+            );
+            assert_eq!(fr.classify_sphere(normal.scale(1.5001), 0.5), Containment::Outside);
+            assert_eq!(fr.classify_sphere(normal, 0.0), Containment::Inside, "point on boundary");
+        }
+    }
+
+    #[test]
+    fn spheres_respect_depth_conventions_and_max_distance() {
+        let mut m = camera(1.2, 1.0, 0.1, 100.0);
+        for c in 0..4 {
+            m[c * 4 + 2] = 2.0 * m[c * 4 + 2] - m[c * 4 + 3];
+        }
+        let fr = Frustum::from_view_projection(&m, DepthRange::NegativeOneToOne);
+        assert_eq!(fr.classify_sphere(Vec3::new(0.0, 0.0, -10.0), 1.0), Containment::Inside);
+        assert_eq!(fr.classify_sphere(Vec3::new(0.0, 0.0, -0.1), 0.05), Containment::Intersecting);
+        let limited = fr.with_max_distance(Vec3::ZERO, Vec3::new(0.0, 0.0, -1.0), 50.0);
+        assert_eq!(limited.classify_sphere(Vec3::new(0.0, 0.0, -40.0), 1.0), Containment::Inside);
+        assert_eq!(limited.classify_sphere(Vec3::new(0.0, 0.0, -50.0), 1.0), Containment::Intersecting);
+        assert_eq!(limited.classify_sphere(Vec3::new(0.0, 0.0, -60.0), 1.0), Containment::Outside);
     }
 
     #[test]
