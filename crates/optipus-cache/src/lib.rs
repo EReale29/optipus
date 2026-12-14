@@ -5,7 +5,8 @@
 //! the cache from crowding out the rest of the game. Entries can be pinned while the GPU
 //! still uses them, so they are never evicted under its feet.
 //!
-//! All operations are O(1) on average. No dependencies, no `unsafe`.
+//! Lookups and pin bookkeeping are O(1) on average. Insertion also walks LRU candidates
+//! when eviction is needed. No dependencies, no `unsafe`.
 
 #![forbid(unsafe_code)]
 
@@ -59,6 +60,7 @@ impl std::error::Error for InsertError {}
 pub struct MemoryCache<K, V> {
     budget: usize,
     used: usize,
+    pinned_bytes: usize,
     map: HashMap<K, usize>,
     /// Slots; `None` once freed, reused through `free`.
     nodes: Vec<Option<Node<K, V>>>,
@@ -76,6 +78,7 @@ impl<K: Hash + Eq + Clone, V> MemoryCache<K, V> {
         Self {
             budget: budget_bytes,
             used: 0,
+            pinned_bytes: 0,
             map: HashMap::new(),
             nodes: Vec::new(),
             free: Vec::new(),
@@ -184,8 +187,7 @@ impl<K: Hash + Eq + Clone, V> MemoryCache<K, V> {
             pins = self.node(i).pins;
             self.remove_index(i);
         }
-        let pinned: usize = self.nodes_in_use().filter(|n| n.pins > 0).map(|n| n.bytes).sum();
-        if pinned + bytes > self.budget {
+        if self.pinned_bytes + bytes > self.budget {
             return Err(InsertError::PinnedFull);
         }
         let mut evicted = Vec::new();
@@ -211,12 +213,11 @@ impl<K: Hash + Eq + Clone, V> MemoryCache<K, V> {
         };
         self.map.insert(key, i);
         self.used += bytes;
+        if pins > 0 {
+            self.pinned_bytes += bytes;
+        }
         self.push_front(i);
         Ok(evicted)
-    }
-
-    fn nodes_in_use(&self) -> impl Iterator<Item = &Node<K, V>> {
-        self.map.values().map(|&i| self.node(i))
     }
 
     fn node(&self, i: usize) -> &Node<K, V> {
@@ -231,6 +232,9 @@ impl<K: Hash + Eq + Clone, V> MemoryCache<K, V> {
         self.unlink(i);
         let node = self.nodes[i].take().expect("live node");
         self.used -= node.bytes;
+        if node.pins > 0 {
+            self.pinned_bytes -= node.bytes;
+        }
         self.map.remove(&node.key);
         self.free.push(i);
         (node.key, node.value)
@@ -255,6 +259,9 @@ impl<K: Hash + Eq + Clone, V> MemoryCache<K, V> {
     {
         match self.map.get(key).copied() {
             Some(i) => {
+                if self.node(i).pins == 0 {
+                    self.pinned_bytes += self.node(i).bytes;
+                }
                 self.node_mut(i).pins += 1;
                 true
             }
@@ -271,6 +278,9 @@ impl<K: Hash + Eq + Clone, V> MemoryCache<K, V> {
         match self.map.get(key).copied() {
             Some(i) if self.node(i).pins > 0 => {
                 self.node_mut(i).pins -= 1;
+                if self.node(i).pins == 0 {
+                    self.pinned_bytes -= self.node(i).bytes;
+                }
                 true
             }
             _ => false,
@@ -323,6 +333,95 @@ mod tests {
         assert_eq!(c.remove("k"), Some(2));
         assert!(c.is_empty() && c.used() == 0);
         assert_eq!(c.stats().misses, 1);
+    }
+
+    #[test]
+    fn pinned_bytes_follow_nested_pins_replacement_and_removal() {
+        let mut c = MemoryCache::new(100);
+        assert_eq!(c.pinned_bytes, 0);
+        assert!(!c.pin(&"missing"));
+        assert!(!c.unpin(&"missing"));
+        c.insert("a", 1, 40).unwrap();
+        c.insert("b", 2, 20).unwrap();
+        assert!(c.pin(&"a") && c.pin(&"a"));
+        assert_eq!(c.pinned_bytes, 40);
+        assert!(c.unpin(&"a"));
+        assert_eq!(c.pinned_bytes, 40);
+        assert!(c.unpin(&"a"));
+        assert_eq!(c.pinned_bytes, 0);
+        assert!(!c.unpin(&"a"));
+        assert!(c.pin(&"a"));
+        c.insert("a", 3, 30).unwrap();
+        assert_eq!(c.pinned_bytes, 30);
+        assert_eq!(c.insert("c", 4, 60).unwrap(), vec![("b", 2)]);
+        assert_eq!(c.pinned_bytes, 30);
+        assert_eq!(c.remove("a"), Some(3));
+        assert_eq!(c.pinned_bytes, 0);
+        c.insert("zero", 5, 0).unwrap();
+        assert!(c.pin(&"zero"));
+        assert_eq!(c.pinned_bytes, 0);
+        assert_eq!(c.remove("zero"), Some(5));
+        assert_eq!(c.pinned_bytes, 0);
+    }
+
+    #[test]
+    fn rejected_replacements_keep_existing_cache_semantics() {
+        let mut c = MemoryCache::new(10);
+        c.insert("a", 1, 4).unwrap();
+        c.insert("b", 2, 6).unwrap();
+        c.pin(&"a");
+        c.pin(&"b");
+        assert_eq!(c.insert("a", 3, 11), Err(InsertError::TooLarge));
+        assert_eq!(c.get("a"), Some(&1));
+        assert_eq!(c.pinned_bytes, 10);
+        // Existing semantics remove a replaced key before a PinnedFull refusal.
+        assert_eq!(c.insert("a", 3, 5), Err(InsertError::PinnedFull));
+        assert!(!c.contains("a"));
+        assert_eq!(c.pinned_bytes, 6);
+        assert_eq!(c.used(), 6);
+        c.insert("a", 4, 4).unwrap();
+        assert_eq!(c.pinned_bytes, 6);
+        assert!(c.unpin(&"b"));
+        assert_eq!(c.pinned_bytes, 0);
+    }
+
+    #[test]
+    fn pinned_counter_matches_live_nodes_during_mixed_operations() {
+        let mut c = MemoryCache::new(500);
+        let mut seed = 0x2545_f491_u32;
+        let mut rnd = |n: u32| {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            seed % n
+        };
+        for _ in 0..20_000 {
+            let key = rnd(64);
+            match rnd(5) {
+                0 => {
+                    let _ = c.insert(key, key, rnd(600) as usize);
+                }
+                1 => {
+                    c.pin(&key);
+                }
+                2 => {
+                    c.unpin(&key);
+                }
+                3 => {
+                    c.remove(&key);
+                }
+                _ => {
+                    c.get(&key);
+                }
+            }
+            let live = c.nodes.iter().filter_map(Option::as_ref);
+            assert_eq!(
+                c.pinned_bytes,
+                live.clone().filter(|node| node.pins > 0).map(|node| node.bytes).sum::<usize>()
+            );
+            assert_eq!(c.used(), live.map(|node| node.bytes).sum::<usize>());
+            assert!(c.pinned_bytes <= c.used() && c.used() <= c.budget());
+        }
     }
 
     /// Long random workload checked against a simple reference model.
